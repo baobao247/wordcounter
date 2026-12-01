@@ -1,226 +1,534 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Bộ đếm từ và ký tự tiếng Việt miễn phí - công cụ văn bản thông minh, hiện đại">
-<meta name="keywords" content="đếm từ, đếm ký tự, công cụ văn bản, tiếng Việt, xử lý văn bản">
-<title>Bộ đếm từ Pro — Công cụ văn bản thông minh</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('bari_theme');
+        if (pref !== 'light' && pref !== 'dark') {
+          var legacy = localStorage.getItem('wc_theme') || localStorage.getItem('theme');
+          if (legacy === 'light' || legacy === 'dark') {
+            pref = legacy;
+          } else {
+            var v2 = localStorage.getItem('pro_v2_dark');
+            if (v2 === '1') pref = 'dark';
+            else if (v2 === '0') pref = 'light';
+          }
+          if (pref === 'light' || pref === 'dark') {
+            localStorage.setItem('bari_theme', pref);
+          }
+        }
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = (pref === 'light' || pref === 'dark') ? pref : 'light dark';
+        var resolved = (pref === 'light' || pref === 'dark')
+          ? pref
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = resolved;
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="description" content="Bộ đếm từ & xử lý văn bản tiếng Việt Pro — Phân tích NLP, N-gram, Regex Tìm & Thay thế, Đọc & Nhập giọng nói, So sánh Diff và Xuất đa định dạng miễn phí, 100% cục bộ.">
+  <meta name="keywords" content="đếm từ, đếm ký tự, tiếng Việt, phân tích văn bản, n-gram, regex, text diff, speech to text, text to speech">
+  <meta name="theme-color" content="#4f46e5">
+  <meta property="og:title" content="Bộ đếm từ Pro — Công cụ xử lý văn bản tiếng Việt thông minh">
+  <meta property="og:description" content="Đếm từ & grapheme chuẩn Unicode, phân tích 1-3 gram & stopwords, Regex Find & Replace, đọc & nhập giọng nói, so sánh Diff lịch sử — hoàn toàn miễn phí & offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <title>Bộ đếm từ Pro — Công cụ văn bản thông minh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 44 42 22c3-3 7-3 7 0s-3 10-12 15l-9 3-8 4Z' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46h28' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a href="#textInput" class="skip-link">Đi tới khung soạn thảo</a>
 
-<!-- Back to Hub Navigation -->
-<a href="../in4/index.html" class="hub-pill" title="Về trang cá nhân (in4)"><i class="fas fa-arrow-left"></i> <span>in4</span></a>
+  <div class="container">
+    <!-- ============ HEADER ============ -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../in4/index.html" id="hubBackLink" class="hub-pill" title="Về trang cá nhân (in4)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>in4</span>
+        </a>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Bộ đếm từ Pro</h1>
+            <p>Phân tích NLP &amp; xử lý văn bản tiếng Việt</p>
+          </div>
+        </div>
+      </div>
 
-<div class="container">
+      <div class="header-actions">
+        <input type="file" id="fileInput" accept=".txt,.md,.markdown,.srt,.csv,.json" hidden>
+        <button type="button" class="btn btn-subtle" id="importFileBtn" title="Nhập tệp .txt, .md, .srt, .csv, .json">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="lbl">Nhập tệp</span>
+        </button>
 
-  <!-- ============ HEADER ============ -->
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-logo"><i class="fas fa-feather-alt"></i></div>
+        <button type="button" class="icon-btn" id="helpBtn" title="Phím tắt &amp; Trợ giúp (Ctrl+/)" aria-label="Mở phím tắt và trợ giúp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+
+        <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Chuyển sang chế độ tối" title="Đổi chế độ sáng / tối">
+          <span class="theme-track-icons" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+          <span class="thumb" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ EDITOR WORKSPACE ============ -->
+      <section class="card editor-card" aria-labelledby="editorHeading">
+        <div class="card-head">
+          <h2 class="card-title" id="editorHeading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Văn bản của bạn</span>
+          </h2>
+          <div class="editor-status-row">
+            <span class="drop-hint">Kéo thả tệp .txt / .md / .srt / .csv / .json</span>
+            <div class="save-indicator" id="saveIndicator" role="status" aria-live="polite">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span id="saveIndicatorText">Đã lưu tự động</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-wrap" id="editorWrap">
+          <label for="textInput" class="sr-only">Nhập hoặc dán văn bản của bạn</label>
+          <textarea id="textInput" class="editor" placeholder="Nhập, dán văn bản, dùng giọng nói hoặc kéo thả tệp (.txt, .md, .srt, .csv, .json) vào đây…" spellcheck="true"></textarea>
+          <div class="drop-overlay" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Thả tệp vào đây để nhập ngay</span>
+          </div>
+          <div class="stt-interim-pill" id="sttInterimPill" hidden aria-live="polite">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="stt-interim-label">Đang nhận diện:</span>
+            <span id="sttInterimText"></span>
+          </div>
+        </div>
+
+        <!-- ============ EDITOR TOOLBAR ============ -->
+        <div class="toolbar" role="toolbar" aria-label="Thanh công cụ soạn thảo">
+          <div class="tool-group">
+            <button type="button" class="btn btn-primary" id="copyBtn" title="Sao chép văn bản (Ctrl+Shift+C)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span class="lbl">Sao chép</span>
+            </button>
+            <button type="button" class="btn btn-icon-only" id="undoBtn" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button type="button" class="btn btn-icon-only" id="redoBtn" title="Làm lại (Ctrl+Y)" aria-label="Làm lại" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+            </button>
+            <button type="button" class="btn" id="clearBtn" title="Xóa sạch văn bản (Ctrl+K)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span class="lbl">Xóa</span>
+            </button>
+          </div>
+
+          <span class="toolbar-sep" aria-hidden="true"></span>
+
+          <!-- Voice Group: STT + TTS -->
+          <div class="tool-group voice-group" aria-label="Công cụ giọng nói">
+            <button type="button" class="btn" id="micBtn" aria-pressed="false" title="Nhập văn bản bằng giọng nói (chèn đúng vị trí con trỏ)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span class="lbl" id="micLabel">Nói</span>
+            </button>
+
+            <button type="button" class="btn" id="ttsPlayBtn" aria-pressed="false" title="Đọc văn bản (TTS) — hỗ trợ đoạn đang chọn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span class="lbl" id="ttsPlayLabel">Đọc</span>
+            </button>
+
+            <button type="button" class="btn btn-icon-only btn-danger-soft" id="ttsStopBtn" hidden title="Dừng đọc văn bản" aria-label="Dừng đọc văn bản">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+
+            <label for="speechLangSelect" class="sr-only">Ngôn ngữ đọc và nói</label>
+            <select id="speechLangSelect" class="compact-select" title="Ngôn ngữ giọng nói (Nói &amp; Đọc)">
+              <option value="vi-VN">VI</option>
+              <option value="en-US">EN</option>
+            </select>
+
+            <label for="ttsRateSelect" class="sr-only">Tốc độ đọc</label>
+            <select id="ttsRateSelect" class="compact-select" title="Tốc độ đọc văn bản">
+              <option value="0.8">0.8×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.2">1.2×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </div>
+
+          <span class="toolbar-sep" aria-hidden="true"></span>
+
+          <!-- Transform & Analysis Dropdowns -->
+          <div class="tool-group">
+            <div class="dropdown" id="caseDropdown">
+              <button type="button" class="btn dropdown-toggle" aria-expanded="false" aria-haspopup="menu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                <span class="lbl">Chữ</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dropdown-menu" role="menu">
+                <button type="button" role="menuitem" data-action="upper">IN HOA toàn bộ</button>
+                <button type="button" role="menuitem" data-action="lower">in thường toàn bộ</button>
+                <button type="button" role="menuitem" data-action="capitalize">Viết Hoa Đầu Từ (Chuẩn tiếng Việt)</button>
+                <button type="button" role="menuitem" data-action="sentence">Viết hoa đầu câu (Sentence case)</button>
+              </div>
+            </div>
+
+            <div class="dropdown" id="cleanDropdown">
+              <button type="button" class="btn dropdown-toggle" aria-expanded="false" aria-haspopup="menu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span class="lbl">Làm sạch</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dropdown-menu" role="menu">
+                <button type="button" role="menuitem" data-action="trim">Xóa khoảng trắng thừa</button>
+                <button type="button" role="menuitem" data-action="rmlines">Gộp xuống dòng thành 1 đoạn</button>
+                <button type="button" role="menuitem" data-action="rmaccents">Xóa dấu tiếng Việt</button>
+                <button type="button" role="menuitem" data-action="stripmd">Bỏ định dạng Markdown (Strip MD)</button>
+                <hr>
+                <button type="button" role="menuitem" data-action="dedup">Lọc trùng dòng (Deduplicate)</button>
+                <button type="button" role="menuitem" data-action="sortaz">Sắp xếp dòng (A → Z)</button>
+                <button type="button" role="menuitem" data-action="sortza">Sắp xếp dòng (Z → A)</button>
+                <hr>
+                <button type="button" role="menuitem" data-action="slug">Tạo URL Slug SEO</button>
+                <button type="button" role="menuitem" data-action="reverse">Đảo ngược văn bản (Chuẩn Emoji)</button>
+              </div>
+            </div>
+
+            <div class="dropdown" id="analyzeDropdown">
+              <button type="button" class="btn dropdown-toggle" aria-expanded="false" aria-haspopup="menu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span class="lbl">Phân tích</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dropdown-menu" role="menu">
+                <button type="button" role="menuitem" data-action="find-replace">Tìm &amp; Thay thế Regex <kbd class="menu-kbd">Ctrl+H</kbd></button>
+                <button type="button" role="menuitem" data-action="frequency">Phân tích từ khóa (1–3 gram)</button>
+                <button type="button" role="menuitem" data-action="stats-to-clipboard">Sao chép báo cáo thống kê</button>
+              </div>
+            </div>
+
+            <div class="dropdown" id="exportDropdown">
+              <button type="button" class="btn dropdown-toggle" aria-expanded="false" aria-haspopup="menu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span class="lbl">Xuất</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end" role="menu">
+                <button type="button" role="menuitem" data-action="export-txt">Xuất văn bản thuần (.txt)</button>
+                <button type="button" role="menuitem" data-action="export-md">Xuất Markdown + YAML (.md)</button>
+                <button type="button" role="menuitem" data-action="export-json">Xuất dữ liệu &amp; thống kê (.json)</button>
+                <button type="button" role="menuitem" data-action="export-html">Xuất trang web sạch (.html)</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-success toolbar-end" id="saveHistoryBtn" title="Lưu mốc lịch sử (Ctrl+S)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span class="lbl">Lưu lịch sử</span>
+          </button>
+        </div>
+
+        <!-- ============ STATS BENTO GRID (12 METRICS) ============ -->
+        <div class="stats-grid" id="statsGrid" aria-label="Thống kê văn bản trực tiếp">
+          <div class="stat stat-featured">
+            <div class="stat-value" id="wordCount">0</div>
+            <div class="stat-label">Từ</div>
+          </div>
+          <div class="stat stat-featured">
+            <div class="stat-value" id="charCount">0</div>
+            <div class="stat-label">Ký tự</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="charNoSpace">0</div>
+            <div class="stat-label">Không dấu cách</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="sentenceCount">0</div>
+            <div class="stat-label">Câu</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="paragraphCount">0</div>
+            <div class="stat-label">Đoạn văn</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="lineCount">0</div>
+            <div class="stat-label">Dòng</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="uniqueWords">0</div>
+            <div class="stat-label">Từ độc nhất</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="avgWordLen">0.0</div>
+            <div class="stat-label">Độ dài từ TB</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="readingTime">0s</div>
+            <div class="stat-label">Thời gian đọc</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="speakingTime">0s</div>
+            <div class="stat-label">Thời gian nói</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="byteSize">0 B</div>
+            <div class="stat-label">Dung lượng UTF-8</div>
+          </div>
+          <div class="stat" id="readabilityTile">
+            <div class="stat-value stat-value-sm" id="readabilityScore">—</div>
+            <div class="stat-label" id="readabilitySub">Độ dễ đọc</div>
+          </div>
+        </div>
+
+        <!-- ============ PLATFORM LIMIT PRESETS & PROGRESS BAR ============ -->
+        <div class="limit-section" aria-label="Mục tiêu giới hạn ký tự và từ">
+          <div class="preset-bar" role="group" aria-label="Chọn nhanh giới hạn nền tảng">
+            <button type="button" class="preset-chip active" data-preset="none" aria-pressed="true">Không giới hạn</button>
+            <button type="button" class="preset-chip" data-preset="x" aria-pressed="false">X / Twitter · 280</button>
+            <button type="button" class="preset-chip" data-preset="seo-title" aria-pressed="false">SEO Title · 60</button>
+            <button type="button" class="preset-chip" data-preset="seo-meta" aria-pressed="false">SEO Meta · 160</button>
+            <button type="button" class="preset-chip" data-preset="tiktok" aria-pressed="false">TikTok · 2.200</button>
+            <button type="button" class="preset-chip" data-preset="linkedin" aria-pressed="false">LinkedIn · 3.000</button>
+            <button type="button" class="preset-chip" data-preset="instagram" aria-pressed="false">Instagram · 2.200</button>
+            <button type="button" class="preset-chip" data-preset="custom" aria-pressed="false">Tùy chỉnh</button>
+          </div>
+
+          <div class="custom-limit-wrap" id="customLimitWrap" hidden>
+            <label for="customLimitInput">Mục tiêu:</label>
+            <input type="number" id="customLimitInput" min="1" max="1000000" step="10" placeholder="VD: 500">
+            <label for="limitModeSelect" class="sr-only">Đơn vị mục tiêu</label>
+            <select id="limitModeSelect">
+              <option value="chars">Ký tự</option>
+              <option value="words">Từ</option>
+            </select>
+          </div>
+
+          <div class="limit-bar" role="presentation">
+            <div class="limit-bar-fill" id="limitFill"></div>
+          </div>
+          <div class="limit-info">
+            <span id="limitLabel">Không giới hạn mục tiêu</span>
+            <span id="limitValue">0 ký tự / ∞</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HISTORY PANEL ============ -->
+      <section class="card history-card" aria-labelledby="historyHeading">
+        <div class="history-top">
+          <h2 class="card-title" id="historyHeading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <span>Lịch sử phiên bản</span>
+            <span class="badge" id="historyBadge" hidden>0</span>
+          </h2>
+          <div class="history-controls">
+            <button type="button" class="btn btn-subtle" id="filterPinnedBtn" aria-pressed="false" title="Lọc chỉ hiển thị bản lưu đã ghim">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              <span>Đã ghim</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="clearAllBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Xóa tất cả</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label for="searchHistory" class="sr-only">Tìm kiếm trong lịch sử</label>
+          <input type="search" id="searchHistory" placeholder="Tìm theo tiêu đề hoặc nội dung đã lưu…">
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Bộ đếm từ Pro <strong>v3.0</strong> · Xử lý 100% cục bộ trên trình duyệt — bảo mật &amp; hỗ trợ ngoại tuyến.</p>
+    </footer>
+  </div>
+
+  <!-- ============ NATIVE DIALOG: SAVE SNAPSHOT ============ -->
+  <dialog id="saveModal" class="app-dialog" closedby="any" aria-labelledby="saveDialogTitle">
+    <div class="modal-head">
+      <h2 id="saveDialogTitle">Lưu mốc vào lịch sử</h2>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <form id="saveForm" class="modal-body">
+      <div class="field-group">
+        <label for="saveTitleInput">Tên phiên bản</label>
+        <input type="text" id="saveTitleInput" maxlength="120" placeholder="Ví dụ: Bản nháp bài viết SEO…" autofocus>
+      </div>
+      <p class="modal-meta-note" id="savePreviewMeta"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dialog-close>Hủy</button>
+        <button type="submit" class="btn btn-primary" id="saveConfirmBtn">Lưu ngay</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ NATIVE DIALOG: FIND & REPLACE (REGEX) ============ -->
+  <dialog id="findReplaceModal" class="app-dialog" closedby="any" aria-labelledby="findDialogTitle">
+    <div class="modal-head">
+      <h2 id="findDialogTitle">Tìm kiếm &amp; Thay thế</h2>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <form id="findReplaceForm" class="modal-body">
+      <div class="field-group">
+        <label for="findInput">Tìm kiếm</label>
+        <input type="text" id="findInput" placeholder="Nhập từ khóa hoặc biểu thức chính quy…" autofocus>
+      </div>
+      <div class="field-group">
+        <label for="replaceInput">Thay thế bằng</label>
+        <input type="text" id="replaceInput" placeholder="Nội dung thay thế (hỗ trợ $1, \n khi bật Regex)…">
+      </div>
+      <div class="check-row">
+        <label class="check-pill"><input type="checkbox" id="matchCaseCheck"> <span>Phân biệt HOA/thường</span></label>
+        <label class="check-pill"><input type="checkbox" id="wholeWordCheck"> <span>Khớp toàn từ</span></label>
+        <label class="check-pill"><input type="checkbox" id="regexCheck"> <span>Regex</span></label>
+      </div>
+      <div class="find-status" id="findMatchStatus" aria-live="polite">Nhập từ khóa hoặc biểu thức để tìm kiếm</div>
+      <p class="find-error" id="findErrorMsg" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dialog-close>Đóng</button>
+        <button type="button" class="btn" id="doReplaceNextBtn">Thay kế tiếp</button>
+        <button type="button" class="btn btn-primary" id="doReplaceAllBtn">Thay tất cả</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ NATIVE DIALOG: KEYWORD & N-GRAM ANALYSIS ============ -->
+  <dialog id="freqModal" class="app-dialog app-dialog-md" closedby="any" aria-labelledby="freqDialogTitle">
+    <div class="modal-head">
+      <h2 id="freqDialogTitle">Phân tích từ khóa &amp; N-gram</h2>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="freq-controls">
+        <div class="segmented" role="tablist" aria-label="Chọn độ dài cụm từ">
+          <button type="button" role="tab" class="seg-btn active" data-ngram="1" aria-selected="true">1 từ (1-gram)</button>
+          <button type="button" role="tab" class="seg-btn" data-ngram="2" aria-selected="false">2 từ (2-gram)</button>
+          <button type="button" role="tab" class="seg-btn" data-ngram="3" aria-selected="false">3 từ (3-gram)</button>
+        </div>
+        <label class="check-pill">
+          <input type="checkbox" id="stopwordToggle" checked>
+          <span>Lọc từ dừng (VI/EN)</span>
+        </label>
+      </div>
+      <p class="modal-hint">Nhấn vào bất kỳ từ khóa nào để mở nhanh trong Tìm &amp; Thay thế.</p>
+      <div class="freq-list" id="freqList"></div>
+    </div>
+  </dialog>
+
+  <!-- ============ NATIVE DIALOG: HISTORY SIDE-BY-SIDE DIFF ============ -->
+  <dialog id="diffModal" class="app-dialog app-dialog-xl" closedby="any" aria-labelledby="diffDialogTitle">
+    <div class="modal-head">
       <div>
-        <h1>Bộ đếm từ Pro</h1>
-        <p>Công cụ văn bản thông minh</p>
+        <h2 id="diffDialogTitle">So sánh phiên bản (Diff)</h2>
+        <p class="dialog-sub" id="diffSubtitle"></p>
       </div>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="helpBtn" title="Trợ giúp (Ctrl+/)"><i class="fas fa-question"></i></button>
-      <div class="theme-toggle" id="themeToggle" title="Đổi chế độ sáng/tối">
-        <div class="thumb"><i class="fas fa-sun" id="themeIcon"></i></div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ============ EDITOR CARD ============ -->
-  <section class="card">
-    <div class="card-title"><i class="fas fa-pen-nib"></i> Văn bản của bạn</div>
-
-    <div class="editor-wrap">
-      <textarea id="textInput" class="editor" placeholder="Nhập hoặc dán văn bản của bạn vào đây..."></textarea>
-      <div class="save-indicator" id="saveIndicator"><i class="fas fa-circle-check"></i> Đã lưu</div>
-    </div>
-
-    <!-- toolbar -->
-    <div class="toolbar">
-      <button class="btn btn-primary" id="copyBtn"><i class="fas fa-copy"></i><span class="lbl">Sao chép</span></button>
-      <button class="btn" id="undoBtn" title="Hoàn tác (Ctrl+Z)"><i class="fas fa-rotate-left"></i></button>
-      <button class="btn" id="redoBtn" title="Làm lại (Ctrl+Y)"><i class="fas fa-rotate-right"></i></button>
-      
-        <button class="btn" id="micBtn" title="Nhập liệu bằng giọng nói tiếng Việt"><i class="fas fa-microphone"></i><span class="lbl">Nói</span></button>
-        <button class="btn" id="clearBtn"><i class="fas fa-trash-alt"></i><span class="lbl">Xóa</span></button>
-
-      <div class="dropdown" id="caseDropdown">
-        <button class="btn dropdown-toggle"><i class="fas fa-font"></i><span class="lbl">Chữ</span> <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
-        <div class="dropdown-menu">
-          <button data-action="upper"><i class="fas fa-arrow-up"></i> IN HOA toàn bộ</button>
-          <button data-action="lower"><i class="fas fa-arrow-down"></i> in thường toàn bộ</button>
-          <button data-action="capitalize"><i class="fas fa-heading"></i> Viết Hoa Đầu Từ</button>
-          <button data-action="sentence"><i class="fas fa-paragraph"></i> Sentence case</button>
+    <div class="modal-body">
+      <div class="diff-toolbar">
+        <div class="diff-summary" id="diffSummary"></div>
+        <div class="segmented" role="group" aria-label="Chế độ hiển thị so sánh">
+          <button type="button" class="seg-btn active" id="diffModeSplit" aria-pressed="true">Song song</button>
+          <button type="button" class="seg-btn" id="diffModeUnified" aria-pressed="false">Gộp dòng</button>
         </div>
       </div>
-
-      <div class="dropdown" id="cleanDropdown">
-        <button class="btn dropdown-toggle"><i class="fas fa-broom"></i><span class="lbl">Làm sạch</span> <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
-        <div class="dropdown-menu">
-          <button data-action="trim"><i class="fas fa-scissors"></i> Xóa khoảng trắng thừa</button>
-          <button data-action="rmlines"><i class="fas fa-align-left"></i> Xóa xuống dòng</button>
-          <button data-action="rmaccents"><i class="fas fa-language"></i> Xóa dấu tiếng Việt</button>
-          <button data-action="dedup"><i class="fas fa-filter"></i> Lọc trùng dòng (Deduplicate)</button>
-          <button data-action="sortaz"><i class="fas fa-arrow-down-a-z"></i> Sắp xếp dòng (A → Z)</button>
-          <button data-action="sortza"><i class="fas fa-arrow-up-z-a"></i> Sắp xếp dòng (Z → A)</button>
-
-          <button data-action="slug"><i class="fas fa-link"></i> Tạo URL Slug</button>
-          <button data-action="reverse"><i class="fas fa-arrows-rotate"></i> Đảo ngược văn bản</button>
-        </div>
+      <div class="diff-container" id="diffContainer"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dialog-close>Đóng</button>
+        <button type="button" class="btn btn-primary" id="diffRestoreBtn">Khôi phục bản lưu này</button>
       </div>
+    </div>
+  </dialog>
 
-      <div class="dropdown" id="analyzeDropdown">
-        <button class="btn dropdown-toggle"><i class="fas fa-chart-simple"></i><span class="lbl">Phân tích</span> <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
-        <div class="dropdown-menu">
-          <button data-action="find-replace"><i class="fas fa-search"></i> Tìm kiếm & Thay thế</button>
-          <button data-action="frequency"><i class="fas fa-ranking-star"></i> Tần suất từ</button>
-          <button data-action="stats-to-clipboard"><i class="fas fa-clipboard-list"></i> Sao chép thống kê</button>
-        </div>
+  <!-- ============ NATIVE DIALOG: HELP & SHORTCUTS ============ -->
+  <dialog id="helpModal" class="app-dialog" closedby="any" aria-labelledby="helpDialogTitle">
+    <div class="modal-head">
+      <h2 id="helpDialogTitle">Phím tắt &amp; Hướng dẫn nhanh</h2>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Lưu mốc vào lịch sử</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Sao chép toàn bộ văn bản</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>H</kbd> / <kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Mở Tìm kiếm &amp; Thay thế Regex</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Hoàn tác (Undo)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Làm lại (Redo)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Xóa sạch văn bản (có xác nhận)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>/</kbd></td><td>Mở bảng phím tắt này</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Đóng hộp thoại hoặc menu</td></tr>
+        </tbody>
+      </table>
+      <ul class="help-tips">
+        <li><strong>Lưu cục bộ 100%:</strong> Bản nháp tự động lưu vào trình duyệt, không gửi dữ liệu lên máy chủ.</li>
+        <li><strong>Kéo thả tệp:</strong> Thả trực tiếp tệp <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.csv</code> hoặc <code>.json</code> vào khung soạn thảo.</li>
+        <li><strong>Giọng nói thông minh:</strong> Bôi đen một đoạn rồi bấm <em>Đọc</em> để chỉ nghe đoạn đó; bấm <em>Nói</em> để đọc chính tả chèn đúng tại vị trí con trỏ.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-dialog-close autofocus>Đã hiểu</button>
       </div>
-
-      <button class="btn btn-success" id="saveHistoryBtn" style="margin-left:auto"><i class="fas fa-bookmark"></i><span class="lbl">Lưu lịch sử</span></button>
     </div>
+  </dialog>
 
-    <!-- stats -->
-    <div class="stats-grid" id="statsGrid">
-      <div class="stat"><div class="stat-value" id="wordCount">0</div><div class="stat-label">Từ</div></div>
-      <div class="stat"><div class="stat-value" id="charCount">0</div><div class="stat-label">Ký tự</div></div>
-      <div class="stat"><div class="stat-value" id="charNoSpace">0</div><div class="stat-label">Không dấu cách</div></div>
-      <div class="stat"><div class="stat-value" id="sentenceCount">0</div><div class="stat-label">Câu</div></div>
-      <div class="stat"><div class="stat-value" id="paragraphCount">0</div><div class="stat-label">Đoạn</div></div>
-      <div class="stat"><div class="stat-value" id="uniqueWords">0</div><div class="stat-label">Từ độc nhất</div></div>
-      <div class="stat"><div class="stat-value" id="avgWordLen">0</div><div class="stat-label">Độ dài từ TB</div></div>
-      <div class="stat"><div class="stat-value" id="readingTime">0</div><div class="stat-label">Phút đọc</div></div>
-      <div class="stat"><div class="stat-value" id="speakingTime">0</div><div class="stat-label">Phút nói</div></div>
-      <div class="stat"><div class="stat-value" id="byteSize">0 B</div><div class="stat-label">Dung lượng</div></div>
+  <!-- ============ NATIVE DIALOG: ACCESSIBLE CONFIRMATION ============ -->
+  <dialog id="confirmModal" class="app-dialog app-dialog-sm" closedby="any" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Xác nhận</h2>
+      <button type="button" class="modal-close-btn" data-dialog-close aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
     </div>
-
-    <!-- char limit bar -->
-    <div class="limit-bar"><div class="limit-bar-fill" id="limitFill"></div></div>
-    <div class="limit-info">
-      <span id="limitLabel">Không giới hạn ký tự</span>
-      <span id="limitValue">0 / ∞</span>
-    </div>
-  </section>
-
-  <!-- ============ HISTORY CARD ============ -->
-  <section class="card">
-    <div class="history-head">
-      <div class="card-title" style="margin:0"><i class="fas fa-clock-rotate-left"></i> Lịch sử <span class="badge" id="historyBadge" style="display:none"></span></div>
-    </div>
-    <div class="history-head">
-      <div class="search-box">
-        <i class="fas fa-search"></i>
-        <input type="text" id="searchHistory" placeholder="Tìm kiếm trong lịch sử...">
+    <div class="modal-body">
+      <p id="confirmMessage" class="confirm-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirmCancelBtn" data-dialog-close autofocus>Hủy</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Xác nhận</button>
       </div>
-      <div class="dropdown" id="exportDropdown">
-        <button class="btn dropdown-toggle"><i class="fas fa-download"></i><span class="lbl">Xuất</span></button>
-        <div class="dropdown-menu" style="right:0;left:auto">
-          <button data-action="export-json"><i class="fas fa-file-code"></i> Xuất JSON</button>
-          <button data-action="export-txt"><i class="fas fa-file-lines"></i> Xuất TXT</button>
-          <button data-action="export-md"><i class="fas fa-file-invoice"></i> Xuất Markdown (.md)</button>
-        </div>
-      </div>
-      <button class="btn btn-danger" id="clearAllBtn"><i class="fas fa-trash"></i><span class="lbl">Xóa tất cả</span></button>
     </div>
-    <div class="history-list" id="historyList"></div>
-  </section>
+  </dialog>
 
-  <footer>
-    <p>Made with <i class="fas fa-heart"></i> — Bộ đếm từ Pro <strong>v2.0</strong></p>
-  </footer>
-</div>
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
-<!-- ============ MODAL: SAVE ============ -->
-<div class="modal-backdrop" id="saveModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-bookmark" style="color:var(--accent);margin-right:8px"></i>Lưu vào lịch sử</h3>
-      <button class="modal-close"><i class="fas fa-times"></i></button>
-    </div>
-    <label style="font-size:13px;color:var(--text-muted);font-weight:500">Tên văn bản</label>
-    <input type="text" id="saveTitleInput" placeholder="Nhập tên..." style="margin-top:8px">
-    <div class="modal-actions">
-      <button class="btn modal-close">Hủy</button>
-      <button class="btn btn-primary" id="saveConfirmBtn"><i class="fas fa-check"></i> Lưu</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL: HELP ============ -->
-<div class="modal-backdrop" id="helpModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-keyboard" style="color:var(--accent);margin-right:8px"></i>Phím tắt & Trợ giúp</h3>
-      <button class="modal-close"><i class="fas fa-times"></i></button>
-    </div>
-    <table class="kbd-table">
-      <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Lưu vào lịch sử</td></tr>
-      <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Sao chép văn bản</td></tr>
-      <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Hoàn tác</td></tr>
-      <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Làm lại</td></tr>
-      <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Xóa văn bản</td></tr>
-      <tr><td><kbd>Ctrl</kbd> + <kbd>/</kbd></td><td>Mở trợ giúp này</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Đóng hộp thoại</td></tr>
-    </table>
-    <p style="margin-top:16px;font-size:13px;color:var(--text-muted);line-height:1.6">
-      Văn bản được <strong style="color:var(--accent)">tự động lưu</strong> vào trình duyệt khi bạn gõ.
-      Lịch sử được lưu cục bộ trên thiết bị — không gửi lên server.
-    </p>
-  </div>
-</div>
-
-
-<!-- ============ MODAL: FIND & REPLACE ============ -->
-<div class="modal-backdrop" id="findReplaceModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-search" style="color:var(--accent);margin-right:8px"></i>Tìm kiếm & Thay thế</h3>
-      <button class="modal-close"><i class="fas fa-times"></i></button>
-    </div>
-    <label style="font-size:13px;color:var(--text-muted);font-weight:500">Tìm từ khóa</label>
-    <input type="text" id="findInput" placeholder="Nhập từ hoặc cụm từ cần tìm..." style="margin-top:6px;margin-bottom:12px">
-    <label style="font-size:13px;color:var(--text-muted);font-weight:500">Thay thế bằng</label>
-    <input type="text" id="replaceInput" placeholder="Nhập nội dung thay thế..." style="margin-top:6px;margin-bottom:12px">
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:4px">
-      <input type="checkbox" id="matchCaseCheck"> Phân biệt hoa / thường
-    </label>
-    <div class="modal-actions">
-      <button class="btn modal-close">Hủy</button>
-      <button class="btn btn-primary" id="doReplaceAllBtn"><i class="fas fa-sync-alt"></i> Thay thế tất cả</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL: FREQUENCY ============ -->
-<div class="modal-backdrop" id="freqModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-ranking-star" style="color:var(--accent);margin-right:8px"></i>Tần suất từ</h3>
-      <button class="modal-close"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="freq-list" id="freqList"></div>
-  </div>
-</div>
-
-<!-- ============ TOASTS ============ -->
-<div class="toast-container" id="toastContainer"></div>
-
-
-  <!-- Modular Scripts -->
-  <script src="js/stats.js"></script>
-  <script src="js/transforms.js"></script>
-  <script src="js/speech.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Deferred Modular Scripts (file:/// & GitHub Pages compatible) -->
+  <script defer src="js/stats.js"></script>
+  <script defer src="js/transforms.js"></script>
+  <script defer src="js/speech.js"></script>
+  <script defer src="js/history-diff.js"></script>
+  <script defer src="js/ui-dialogs.js"></script>
+  <script defer src="js/history-store.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
